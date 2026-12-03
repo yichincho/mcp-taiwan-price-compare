@@ -19,10 +19,16 @@ class CostcoPlatform(BasePlatform[list[dict]]):
     __slots__ = ("_impersonate", "_timeout")
 
     name = "costco"
-    # Server-side price sort keeps the query intact (same totalResults as relevance) and
-    # reaches cheap items that rank past the first page, which sorting one relevance page
-    # client-side would miss. It leads with in-warehouse-only items carrying no price at
-    # all, which the pipeline drops for having no readable price.
+    # The OCC endpoint's sort parameter decides which 100 products enter
+    # the pool, and the pipeline then sorts by price client-side -- so the
+    # server sort must be relevance, not price. With "price-asc" the pool
+    # is the 100 cheapest items (led by in-warehouse-only items with no
+    # online price at all), and a relevant $725 eye-mask set or a $319
+    # soybean pack never enters it: verified 2026-12-03, price-asc returned
+    # tape / curry / hand wash for "花王蒸氣眼罩" with zero eye-mask hits,
+    # while "relevance" returned the $725 美舒律 36片裝 first. The pipeline
+    # still sorts the returned pool by price, so nothing is lost.
+    _SORT = "relevance"
     _SEARCH_URL = "https://www.costco.com.tw/rest/v2/taiwan/products/search"
     _BASE_URL = "https://www.costco.com.tw"
 
@@ -37,7 +43,7 @@ class CostcoPlatform(BasePlatform[list[dict]]):
             "fields": "FULL",
             "lang": "zh_TW",
             "curr": "TWD",
-            "sort": "price-asc",
+            "sort": self._SORT,
             "pageSize": "100",
         }
 

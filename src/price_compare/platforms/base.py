@@ -8,6 +8,7 @@ from operator import attrgetter
 from typing import NamedTuple, Protocol
 
 from price_compare.models import Product
+from price_compare.unit_price import parse_pack, unit_prices
 from price_compare.utils import KeywordGroups, calc_search_multiplier, matches_keywords, parse_price, prepare_keyword_groups
 
 
@@ -162,7 +163,18 @@ class BasePlatform[Payload](ABC):
                 continue
 
             if (previous := cheapest.get(candidate.id)) is None or price < previous.price:
-                cheapest[candidate.id] = Product(name=name, price=price, url=candidate.url, platform=self.name)
+                pack = parse_pack(name)
+                units = unit_prices(price, pack)
+                cheapest[candidate.id] = Product(
+                    name=name,
+                    price=price,
+                    url=candidate.url,
+                    platform=self.name,
+                    pieces=pack.pieces,
+                    grams=pack.grams,
+                    per_piece=units["per_piece"],
+                    per_gram=units["per_gram"],
+                )
 
         # Always ordered here rather than trusting a site's sort parameter. Coupang's
         # salePriceAsc and Rakuten's LowestPrice both interleave sponsored placements

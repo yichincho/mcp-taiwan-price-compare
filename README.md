@@ -4,6 +4,14 @@
 
 **目前版本：v0.5.0** | [更新日誌](#版本歷史)
 
+## Fork 變更 (0.5.1.dev0，未推送，見 FORK_PLAN.md)
+
+- **每單位價格**：從商品名稱解析包裝（12入*6盒=72片、1000公克 X 2入=2000g），回傳 `pieces` / `grams` / `per_piece` / `per_gram`，新增 `sort_by="per_piece" | "per_gram"`。總價排序會讓 $2 單片贏過 $1,411 的 72 片組，單價排序才不會。
+- **CLI 與 MCP 對齊**：CLI 新增 `--platform` / `--mode` / `--require` / `--sort-by` / `--filter-noise` / `--exclude`，與 `compare_prices` 相同；MCP 新增 `sort_by` / `filter_noise` / `exclude_words`。
+- **Costco 修正**：搜尋排序由 `price-asc` 改為 `relevance`。`price-asc` 的前 100 筆是全站最便宜品（多半是無線上價的賣場品），$725 眼罩、$319 黃豆根本進不了池子；`relevance` 第一筆就是 $725 眼罩。
+- **快速模式透明化**：`fast` 跳過 momo / coupang / pcone / rakuten / ruten，CLI 會印出來，`SearchResult.skipped_platforms` 也會帶著；指定 `--platform momo` 時 mode 無效，仍會查 momo。
+- **雜訊不過濾預設**：`filter_noise`（排除 $20 以下單片）與 `exclude_words`（例如查食用黃豆排除「肥料,粕」）都是明確開啟才生效，不會默默丟掉有效結果。
+
 ## 功能
 
 | 工具 | 說明 |

@@ -1,6 +1,6 @@
 [project]
 name = "mcp-taiwan-price-compare"
-version = "0.5.0"
+version = "0.5.1.dev0"
 description = "Taiwan e-commerce price comparison MCP server across 14 platforms: momo, PChome, Coupang, ETMall, Rakuten, Yahoo, Costco, PXBox, Uni-Prosperity, books.com.tw, Ruten, buy123, pcone"
 readme = "README.md"
 license = "MIT"
